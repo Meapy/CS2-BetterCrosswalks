@@ -1319,3 +1319,42 @@ That is the same shape as several other traps in this file: a correct change who
 like a failure. So a junction now says what it sees — lights or no lights, how many car and tram
 lanes are moving, how many crossings are green, and what its middle crossings are being shown as — on
 change only, and capped per junction so a light cycle fits in the log and nothing else does.
+
+## Checked against 1.7.0f1
+
+The 1.7.0f1 update (Unity 2022.3.71f1) changed nothing this mod depends on. It builds against the new
+`Game.dll` with no errors and no warnings, and 1.2.1 loaded, laid its crossings and drove its middle
+crossing signals in a 1.7.0f1 city before anything was rebuilt.
+
+Compared old and new decompiles file by file, starting from every game type the mod names:
+
+- Byte-identical: `SecondaryLaneSystem`, `Game.Net.OverrideSystem`, `TrafficLightSystem`,
+  `TrafficLightInitializationSystem`, `OverlayRenderSystem`, `LaneReferencesSystem`,
+  `LaneHiddenSystem`, `ResolvePrefabsSystem`, `ToolSystem`.
+- Changed, but not in anything read here:
+  - `NetCompositionSystem` gained a merge pass for buildable `NetCompositionArea`s.
+    `AddCompositionCrosswalks` is untouched.
+  - `Game.Net.GeometrySystem` gained "surface connections" (`SurfaceConnection`, `CrossRole`), which
+    square the corners where a path meets a road surface and blend the two meshes.
+    `CalculateCornerOffset`, which sizes a junction from how far in its crossings sit, is untouched.
+    No lane, secondary-lane or traffic-light system reads `SurfaceConnection`, so it lays no crossing
+    of its own.
+  - `CompositionSelectSystem` works out each node's `CrossRole`. Its `AddCrosswalk`/`RemoveCrosswalk`
+    and `MedianBreak` logic is the same apart from renumbered locals.
+  - `BatchInstanceSystem`/`BatchDataHelpers` pass a surface-blend partition for node meshes. The lane
+    path, the `RequireSafe`/`Unsafe` skip and `BuildCurveScale` are the same.
+  - `LaneSystem` filters spawnable lane objects through `GlobalSpawnableFilterData`. The crossing-lane
+    path is unchanged.
+  - `NetInitializeSystem` adds connection markers, fence minimum lengths and mirror placement. Its
+    secondary-lane setup is identical.
+  - `HumanNavigationSystem` lets riders past amusement-ride gate signals. For every other lane a
+    walker still stops on `Stop`/`SafeStop`, so the middle-crossing signals work as before.
+  - `ToolBaseSystem` adds district/zone overlay snaps (`Snap.ShowDistricts`,
+    `Snap.ShowOverlayDistricts`, `Snap.ShowZones`) to the always-ignored mask. The picker tool does
+    not offer snaps.
+- Frontend: the bundle uses only its own bindings and the `GameTopLeft` append, and registered under
+  1.7.0f1. The `toolbar` bindings that changed (`ageMask`, `decorationMode` gone; `hasVanillaAssets`,
+  `parkAreaAsset` new) are not used.
+
+Nothing new in 1.7.0f1 replaces anything this mod does by hand: there is still no native per-crossing
+width, and still no per-crossing paint toggle.
