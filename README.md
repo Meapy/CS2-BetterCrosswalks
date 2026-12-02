@@ -147,7 +147,7 @@ can carry on from a city that looks untouched.
 
 ## Compatibility
 
-Requires Cities: Skylines II **1.6**.
+Requires Cities: Skylines II **1.7** (checked against 1.7.0f1; built and first released on 1.6).
 
 Mods that add or remove crossings, or change where they sit, are fine: they work on the span and the
 composition, neither of which this mod touches. Anything else that writes `NodeLane.m_WidthOffset`
